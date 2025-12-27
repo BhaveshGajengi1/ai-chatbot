@@ -586,3 +586,7 @@ export async function getStreamIdsByChatId({ chatId }: { chatId: string }) {
     );
   }
 }
+
+// Export query extensions
+export * from "./queries-extensions";
+

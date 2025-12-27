@@ -7,6 +7,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { useSWRConfig } from "swr";
 import { unstable_serialize } from "swr/infinite";
+
 import { PlusIcon, TrashIcon } from "@/components/icons";
 import {
   getChatHistoryPaginationKey,
@@ -31,13 +32,14 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "./ui/alert-dialog";
-import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
+} from "@/components/ui/alert-dialog";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 export function AppSidebar({ user }: { user: User | undefined }) {
   const router = useRouter();
   const { setOpenMobile } = useSidebar();
   const { mutate } = useSWRConfig();
+
   const [showDeleteAllDialog, setShowDeleteAllDialog] = useState(false);
 
   const handleDeleteAll = () => {
@@ -51,7 +53,6 @@ export function AppSidebar({ user }: { user: User | undefined }) {
         mutate(unstable_serialize(getChatHistoryPaginationKey));
         setShowDeleteAllDialog(false);
         router.replace("/");
-        router.refresh();
         return "All chats deleted successfully";
       },
       error: "Failed to delete all chats",
@@ -65,25 +66,24 @@ export function AppSidebar({ user }: { user: User | undefined }) {
           <SidebarMenu>
             <div className="flex flex-row items-center justify-between">
               <Link
-                className="flex flex-row items-center gap-3"
                 href="/"
-                onClick={() => {
-                  setOpenMobile(false);
-                }}
+                className="flex flex-row items-center gap-3"
+                onClick={() => setOpenMobile(false)}
               >
-                <span className="cursor-pointer rounded-md px-2 font-semibold text-lg hover:bg-muted">
+                <span className="cursor-pointer rounded-md px-2 text-lg font-semibold hover:bg-muted">
                   Chatbot
                 </span>
               </Link>
+
               <div className="flex flex-row gap-1">
                 {user && (
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <Button
                         className="h-8 p-1 md:h-fit md:p-2"
+                        variant="ghost"
                         onClick={() => setShowDeleteAllDialog(true)}
                         type="button"
-                        variant="ghost"
                       >
                         <TrashIcon />
                       </Button>
@@ -93,17 +93,17 @@ export function AppSidebar({ user }: { user: User | undefined }) {
                     </TooltipContent>
                   </Tooltip>
                 )}
+
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <Button
                       className="h-8 p-1 md:h-fit md:p-2"
+                      variant="ghost"
+                      type="button"
                       onClick={() => {
                         setOpenMobile(false);
-                        router.push("/");
-                        router.refresh();
+                        router.push("/chat/new");
                       }}
-                      type="button"
-                      variant="ghost"
                     >
                       <PlusIcon />
                     </Button>
@@ -116,15 +116,19 @@ export function AppSidebar({ user }: { user: User | undefined }) {
             </div>
           </SidebarMenu>
         </SidebarHeader>
+
         <SidebarContent>
           <SidebarHistory user={user} />
         </SidebarContent>
-        <SidebarFooter>{user && <SidebarUserNav user={user} />}</SidebarFooter>
+
+        <SidebarFooter>
+          {user && <SidebarUserNav user={user} />}
+        </SidebarFooter>
       </Sidebar>
 
       <AlertDialog
-        onOpenChange={setShowDeleteAllDialog}
         open={showDeleteAllDialog}
+        onOpenChange={setShowDeleteAllDialog}
       >
         <AlertDialogContent>
           <AlertDialogHeader>

@@ -2,8 +2,11 @@ import { compare } from "bcrypt-ts";
 import NextAuth, { type DefaultSession } from "next-auth";
 import type { DefaultJWT } from "next-auth/jwt";
 import Credentials from "next-auth/providers/credentials";
+import { PrismaAdapter } from "@auth/prisma-adapter";
+
 import { DUMMY_PASSWORD } from "@/lib/constants";
-import { createGuestUser, getUser } from "@/lib/db/queries";
+import { getUser } from "@/lib/db/queries";
+import { prisma } from "@/lib/db";
 import { authConfig } from "./auth.config";
 
 export type UserType = "guest" | "regular";
@@ -16,7 +19,6 @@ declare module "next-auth" {
     } & DefaultSession["user"];
   }
 
-  // biome-ignore lint/nursery/useConsistentTypeDefinitions: "Required"
   interface User {
     id?: string;
     email?: string | null;
@@ -37,8 +39,11 @@ export const {
   signIn,
   signOut,
 } = NextAuth({
+  adapter: PrismaAdapter(prisma),
   ...authConfig,
+
   providers: [
+    // 🔐 Regular user login
     Credentials({
       credentials: {},
       async authorize({ email, password }: any) {
@@ -65,30 +70,24 @@ export const {
         return { ...user, type: "regular" };
       },
     }),
-    Credentials({
-      id: "guest",
-      credentials: {},
-      async authorize() {
-        const [guestUser] = await createGuestUser();
-        return { ...guestUser, type: "guest" };
-      },
-    }),
+
+    // 🚫 Guest login temporarily disabled (to stop redirect loop)
   ],
+
   callbacks: {
     jwt({ token, user }) {
       if (user) {
         token.id = user.id as string;
         token.type = user.type;
       }
-
       return token;
     },
+
     session({ session, token }) {
       if (session.user) {
         session.user.id = token.id;
         session.user.type = token.type;
       }
-
       return session;
     },
   },

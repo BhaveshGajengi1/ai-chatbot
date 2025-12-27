@@ -168,3 +168,7 @@ export const stream = pgTable(
 );
 
 export type Stream = InferSelectModel<typeof stream>;
+
+// Export schema extensions
+export * from "./schema-extensions";
+
